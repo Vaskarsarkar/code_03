@@ -1,0 +1,126 @@
+import java.util.Scanner;
+
+// A simple banking account that can handle deposits and withdrawals.
+class BankAccount {
+    private double balance;
+
+    // Initializes the account with a starting balance.
+    public BankAccount(double initialBalance) {
+        this.balance = initialBalance;
+    }
+
+    // Returns the current balance of the account.
+    public double getBalance() {
+        return balance;
+    }
+
+    // Adds a positive amount to the account balance.
+    public void deposit(double amount) {
+        if (amount > 0) {
+            balance += amount;
+            System.out.printf("✅ Successfully deposited: $%.2f%n", amount);
+        } else {
+            System.out.println("❌ Deposit amount must be positive.");
+        }
+    }
+
+    // Subtracts a positive amount from the balance, if sufficient funds are available.
+    public void withdraw(double amount) {
+        if (amount > 0) {
+            if (amount <= balance) {
+                balance -= amount;
+                System.out.printf("✅ Successfully withdrew: $%.2f%n", amount);
+            } else {
+                System.out.println("❌ Insufficient balance.");
+            }
+        } else {
+            System.out.println("❌ Withdrawal amount must be positive.");
+        }
+    }
+}
+
+// Represents the ATM interface for user interaction.
+class ATM {
+    private final BankAccount account;
+    private final Scanner scanner;
+
+    // Sets up the ATM with a specific BankAccount and a Scanner for user input.
+    public ATM(BankAccount account) {
+        this.account = account;
+        this.scanner = new Scanner(System.in);
+    }
+
+    // Starts the main ATM loop, displaying a menu and handling user choices.
+    public void start() {
+        int choice;
+        do {
+            showMenu();
+            choice = getValidatedInt();
+
+            switch (choice) {
+                case 1 -> checkBalance();
+                case 2 -> deposit();
+                case 3 -> withdraw();
+                case 4 -> System.out.println("💳 Thank you for using the ATM!");
+                default -> System.out.println("❌ Invalid option. Please try again.");
+            }
+        } while (choice != 4);
+        scanner.close();
+    }
+
+    // Displays the main menu of the ATM.
+    private void showMenu() {
+        System.out.println("\n=== ATM Menu ===");
+        System.out.println("1. Check Balance");
+        System.out.println("2. Deposit");
+        System.out.println("3. Withdraw");
+        System.out.println("4. Exit");
+        System.out.print("Enter your choice: ");
+    }
+
+    // Displays the current balance of the account.
+    private void checkBalance() {
+        System.out.printf("💰 Current Balance: $%.2f%n", account.getBalance());
+    }
+
+    // Prompts the user for a deposit amount and performs the transaction.
+    private void deposit() {
+        System.out.print("Enter deposit amount: $");
+        double amount = getValidatedDouble();
+        account.deposit(amount);
+    }
+
+    // Prompts the user for a withdrawal amount and performs the transaction.
+    private void withdraw() {
+        System.out.print("Enter withdrawal amount: $");
+        double amount = getValidatedDouble();
+        account.withdraw(amount);
+    }
+
+    // Reads and validates integer input from the user, ensuring it's a number.
+    private int getValidatedInt() {
+        while (!scanner.hasNextInt()) {
+            System.out.println("❌ Invalid input! Please enter a number.");
+            scanner.next();
+        }
+        return scanner.nextInt();
+    }
+
+    // Reads and validates double input from the user, ensuring it's a valid amount.
+    private double getValidatedDouble() {
+        while (!scanner.hasNextDouble()) {
+            System.out.println("❌ Invalid input! Please enter a valid amount.");
+            scanner.next();
+        }
+        return scanner.nextDouble();
+    }
+}
+
+// The entry point for the ATM application.
+public class ATMSystem {
+    public static void main(String[] args) {
+        BankAccount userAccount = new BankAccount(500.00);
+        ATM atm = new ATM(userAccount);
+        atm.start();
+    }
+}
